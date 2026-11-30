@@ -1,3 +1,5 @@
+#include "shared.h"
+
 const int trigPin = 52;
 const int echoPin = 50;
 
@@ -17,4 +19,5 @@ void updateDistance(void) {
 
   float duration = pulseIn(echoPin, HIGH);
   distance = (duration*.0343)/2;
+
 }
