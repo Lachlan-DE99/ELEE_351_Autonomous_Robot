@@ -61,4 +61,4 @@ void coastMotors(void) {
 
 // void brakeMotors(void) {}
 
-// void pivotDegrees(int degrees) {}
+void pivotDegrees(int degrees) {}

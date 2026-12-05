@@ -8,13 +8,15 @@
 unsigned long int currentTimeMillis = 0;
 unsigned long int elapsedTimeMillis = 0;
 unsigned long int intervalMillis = 500;
+unsigned long int timeBeforePanicMillis = 15*60*1000
 
 enum State {
   ERROR,
   DRIVING_STRAIGHT,
   TURNING,
   STOPPING,
-  BUZZING
+  BUZZING,
+  PANIC
 };
 
 State currentState = DRIVING_STRAIGHT;
@@ -33,7 +35,7 @@ void setup() {
 void loop() {
   // put your main code here, to run repeatedly:
 
-  driveMotors(255, 0, 255, 0);
+  // driveMotors(255, 0, 255, 0);
   // delayMicroseconds(2000000);
   
   // driveMotors(0, 1, 0,1);
@@ -64,8 +66,7 @@ void loop() {
         break;
       }
       Serial.println("TURNING");
-      driveMotors(0, 20);
-      delay(1000);
+      pivotDegrees(90);
       break;
 
     case STOPPING:
@@ -73,6 +74,11 @@ void loop() {
       Serial.println("STOPPED");
       break;
   }
+    case BUZZING:
+      break;
+
+    case PANIC:
+      break;
 
   elapsedTimeMillis = currentTimeMillis;
 
