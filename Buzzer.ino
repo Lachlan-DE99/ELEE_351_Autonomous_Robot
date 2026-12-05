@@ -1,5 +1,4 @@
 const int BUZZER_PIN = 25;
-bool buzzerState = LOW;
 
 void configureBuzzer(void) {
     pinMode(BUZZER_PIN, OUTPUT);
