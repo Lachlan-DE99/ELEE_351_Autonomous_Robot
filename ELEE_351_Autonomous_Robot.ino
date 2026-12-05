@@ -5,13 +5,14 @@
 #include "shared.h"
 
 // Timing variables
-const unsigned long startTimeMillis = 0;
-const unsigned long buzzingStartTime = 0;
-const unsigned long currentTimeMillis = 0;
-const unsigned long sensorTimeMillis = 0;
-const unsigned long sensorIntervalMillis = 200;
-const unsigned long buzzingTimeMillis = 10*1000; // 10 seconds
-const unsigned long timeBeforePanicMillis = 2*60*1000; // 2 minutes
+unsigned long startTimeMillis = 0;
+unsigned long buzzingStartTime = 0;
+unsigned long currentTimeMillis = 0;
+unsigned long sensorTimeMillis = 0;
+
+const unsigned long sensorIntervalMillis = 200UL;
+const unsigned long buzzingTimeMillis = 10UL * 1000UL; // 10 seconds
+unsigned long timeBeforePanicMillis = 2UL * 60UL * 1000UL; // 2 minutes
 
 enum State {
   ERROR,
@@ -69,6 +70,7 @@ void loop() {
       if (light < 300) {
         currentState = BUZZING;
         buzzingStartTime = millis();
+        startTimeMillis = millis();  // Reset panic timer
       }
       else if (distance < 8.0) currentState = TURNING;
       break;
@@ -88,15 +90,17 @@ void loop() {
       break;
   
     case BUZZING:
+      Serial.println("BUZZING");
+      coastMotors();
       buzzerOn();
       if (currentTimeMillis - buzzingStartTime >= buzzingTimeMillis) {
         buzzerOff();
         currentState = DRIVING_STRAIGHT;
       }
-      timeBeforePanicMillis += currentTimeMillis;
       break;
 
     case PANIC:
+      Serial.println("PANIC");
       buzzerOn();
       driveMotors(255, 1, 255, 0);
       break;
