@@ -5,14 +5,14 @@
 #include "shared.h"
 
 // Timing variables
-unsigned long startTimeMillis = 0;
-unsigned long buzzingStartTime = 0;
-unsigned long currentTimeMillis = 0;
-unsigned long sensorTimeMillis = 0;
+unsigned long startTimeMillis = 0; // Start time of the system state, updates in setup and whenever 
+unsigned long buzzingStartTime = 0; // Timer for the buzzer
+unsigned long currentTimeMillis = 0; // Tracks the current system time
+unsigned long sensorTimeMillis = 0; // Timer for taking sensor readings
 
-const unsigned long sensorIntervalMillis = 200UL;
-const unsigned long buzzingTimeMillis = 10UL * 1000UL; // 10 seconds
-unsigned long timeBeforePanicMillis = 2UL * 60UL * 1000UL; // 2 minutes
+const unsigned long sensorIntervalMillis = 500UL; // How often sensor readings are taken
+const unsigned long buzzingTimeMillis = 10UL * 1000UL; // 10 seconds, how long the buzzer is on for
+unsigned long timeBeforePanicMillis = 2UL * 60UL * 1000UL; // 2 minutes, how long before panic mode starts
 
 enum State {
   ERROR,
