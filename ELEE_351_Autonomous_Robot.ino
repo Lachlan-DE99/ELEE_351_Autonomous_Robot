@@ -5,10 +5,13 @@
 #include "shared.h"
 
 // Timing variables
-unsigned long int currentTimeMillis = 0;
-unsigned long int elapsedTimeMillis = 0;
-unsigned long int intervalMillis = 500;
-unsigned long int timeBeforePanicMillis = 15*60*1000
+const unsigned long startTimeMillis = 0;
+const unsigned long buzzingStartTime = 0;
+const unsigned long currentTimeMillis = 0;
+const unsigned long sensorTimeMillis = 0;
+const unsigned long sensorIntervalMillis = 200;
+const unsigned long buzzingTimeMillis = 10*1000; // 10 seconds
+const unsigned long timeBeforePanicMillis = 2*60*1000; // 2 minutes
 
 enum State {
   ERROR,
@@ -30,6 +33,8 @@ void setup() {
 
   updateDistance();
   updateLight();
+
+  startTimeMillis = millis();
 }
 
 void loop() {
@@ -43,9 +48,14 @@ void loop() {
 
   currentTimeMillis = millis();
 
-  if (currentTimeMillis - elapsedTimeMillis >= intervalMillis) {
+  if (currentTimeMillis - sensorTimeMillis >= sensorIntervalMillis) {
+    sensorTimeMillis = currentTimeMillis;
     updateDistance();
     updateLight();
+  }
+
+  if (currentTimeMillis - startTimeMillis >= timeBeforePanicMillis) {
+    currentState = PANIC;
   }
 
   switch (currentState) {
@@ -55,8 +65,11 @@ void loop() {
 
     case DRIVING_STRAIGHT:
       Serial.println("DRIVING_STRAIGHT");
-      driveMotors(20, 20);
-      if (light < 300) currentState = STOPPING;
+      driveMotors(20, 1, 20, 1);
+      if (light < 300) {
+        currentState = BUZZING;
+        buzzingStartTime = millis();
+      }
       else if (distance < 8.0) currentState = TURNING;
       break;
 
@@ -73,13 +86,19 @@ void loop() {
       coastMotors();
       Serial.println("STOPPED");
       break;
-  }
+  
     case BUZZING:
+      buzzerOn();
+      if (currentTimeMillis - buzzingStartTime >= buzzingTimeMillis) {
+        buzzerOff();
+        currentState = DRIVING_STRAIGHT;
+      }
+      timeBeforePanicMillis += currentTimeMillis;
       break;
 
     case PANIC:
+      buzzerOn();
+      driveMotors(255, 1, 255, 0);
       break;
-
-  elapsedTimeMillis = currentTimeMillis;
-
+    }
 }
